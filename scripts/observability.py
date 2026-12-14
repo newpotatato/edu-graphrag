@@ -10,7 +10,16 @@ _MODES = {
     "logs": ("alloy", "loki"),
     "traces": ("otel-collector", "tempo"),
     "metrics": ("otel-collector", "prometheus"),
-    "observability": ("alloy", "loki", "otel-collector", "tempo", "prometheus", "grafana"),
+    "observability": (
+        "alloy",
+        "loki",
+        "otel-collector",
+        "tempo",
+        "prometheus",
+        "grafana",
+        "agent",
+    ),
+    "agent": ("agent",),
 }
 _DEMO = {
     "COMPOSE_PROJECT_NAME": "edu-graphrag-obs-demo",
@@ -25,6 +34,7 @@ _DEMO = {
     "RABBITMQ_MANAGEMENT_PORT": "25672",
     "WORKER_PORT_RANGE": "18101-18104",
     "GRAFANA_PORT": "13000",
+    "AGENT_PORT": "18090",
     "OBS_MODEL_NAME": "demo-subject-classifier",
     "OBS_MODEL_ALIAS": "champion",
     "DLQ_RECORDER_ENABLED": "false",

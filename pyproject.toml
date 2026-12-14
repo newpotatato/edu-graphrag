@@ -14,9 +14,13 @@ dependencies = [
 ]
 
 # Runtime core lives in [project.dependencies]; everything else is split into groups:
-# web = API service incl. model inference, ml = data pipeline + training, dev = tooling.
+# web = API service incl. model inference, ml = data pipeline + training, dev = tooling,
+# agent = the on-call AI agent service (HTTP client for the LLM and the signal stores).
 # Each image installs only what it needs (API image: core + web).
 [dependency-groups]
+agent = [
+    "httpx>=0.28.1",
+]
 dev = [
     "httpx>=0.28.1",
     "mypy>=2.3.1",
@@ -57,7 +61,7 @@ web = [
 
 [tool.uv]
 # Local `uv sync` installs everything; the API image installs only core + web.
-default-groups = ["web", "ml", "dev"]
+default-groups = ["web", "ml", "dev", "agent"]
 
 [tool.ruff]
 target-version = "py312"
@@ -89,6 +93,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+# The agent talks to users in Russian: Cyrillic in prompts and answers is intended.
+"src/edu_graphrag/agent/**" = ["RUF001", "RUF002", "RUF003"]
+"tests/unit/agent/**" = ["RUF001", "RUF002", "RUF003"]
 "tests/**" = [
     "S101",     # assert is the way pytest works
     "S105",     # fake passwords in fixtures

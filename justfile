@@ -149,3 +149,7 @@ release bump="patch":
 
 obs action *args:
     uv run --no-project python scripts/observability.py {{ action }} {{ args }}
+
+# Ask the AI agent (HW 6). Add --yes to allow actions: just agent "Очисти DLQ" --yes
+agent question *args:
+    uv run python -m edu_graphrag.agent "{{ question }}" {{ args }}

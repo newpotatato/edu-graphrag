@@ -161,6 +161,39 @@ services:
       timeout: 3s
       retries: 12
 
+  # HW 6: on-call AI agent. Reads Prometheus / Loki / Tempo / RabbitMQ Management and calls the
+  # API; nothing in the pipeline depends on it. Without AGENT_LLM=openai it runs the offline
+  # planner, so the stand works without an API key.
+  agent:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+        UV_GROUPS: --group web --group agent
+    image: ${AGENT_IMAGE:-edu-graphrag-agent:local}
+    profiles: [agent, observability]
+    env_file: .env
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: edu-agent
+      LOG_JSON: 'true'
+      AGENT_API_URL: http://app:8000
+      AGENT_PROMETHEUS_URL: http://prometheus:9090
+      AGENT_LOKI_URL: http://loki:3100
+      AGENT_TEMPO_URL: http://tempo:3200
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_MANAGEMENT_PORT: '15672'
+    command: [uvicorn, edu_graphrag.agent.app:create_app, --factory, --host, 0.0.0.0, --port, '8002', --no-access-log]
+    ports:
+      - '127.0.0.1:${AGENT_PORT:-8090}:8002'
+    networks: [backend]
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
   demo-seed:
     image: ${APP_IMAGE:-edu-graphrag:local}
     profiles: [demo]
